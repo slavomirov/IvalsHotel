@@ -2,35 +2,155 @@
 @model LoginModel
 
 @{
-    ViewData["Title"] = "Log in";
+    ViewData["Title"] = "Вход";
 }
 
-<h1>@ViewData["Title"]</h1>
-<div class="row">
-    <div class="col-md-4">
-        <section>
-            <form id="account" method="post">
-                <h2>Use a local account to log in.</h2>
-                <hr />
-                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Username" class="form-control" autocomplete="username" aria-required="true" />
-                    <label asp-for="Input.Username" class="form-label">Username</label>
+<style>
+    .login-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        max-width: 450px;
+        width: 100%;
+    }
+
+    .login-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 3rem 2rem;
+        text-align: center;
+        color: white;
+    }
+
+    .login-header i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .login-header h2 {
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .login-body {
+        padding: 2rem;
+    }
+
+    .form-floating {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-floating .form-control {
+        padding: 1rem 1rem 1rem 3rem;
+        height: auto;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #667eea;
+        z-index: 10;
+    }
+
+    .form-floating label {
+        left: 3rem;
+        padding: 0;
+        color: #64748b;
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 1rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.5);
+    }
+
+    .login-footer {
+        text-align: center;
+        padding: 1.5rem 2rem;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .login-card {
+        animation: fadeIn 0.5s ease;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fas fa-tire"></i>
+            <h2>Добре дошли</h2>
+            <p class="mb-0">Влезте в своя акаунт</p>
+        </div>
+
+        <div class="login-body">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                
+                <div class="form-floating">
+                    <i class="fas fa-user input-icon"></i>
+                    <input asp-for="Input.Username" class="form-control" autocomplete="username" 
+                           placeholder="Потребителско име" required />
+                    <label asp-for="Input.Username">Потребителско име</label>
                     <span asp-validation-for="Input.Username" class="text-danger"></span>
                 </div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
-                    <label asp-for="Input.Password" class="form-label">Password</label>
+                
+                <div class="form-floating">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input asp-for="Input.Password" class="form-control" type="password" 
+                           autocomplete="current-password" placeholder="Парола" required />
+                    <label asp-for="Input.Password">Парола</label>
                     <span asp-validation-for="Input.Password" class="text-danger"></span>
                 </div>
-                <div>
-                    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
-                </div>
+
+                <button type="submit" class="btn btn-login">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Вход
+                </button>
             </form>
-        </section>
+        </div>
+
+        <div class="login-footer">
+            <p class="text-muted mb-2">Нямате акаунт?</p>
+            <a asp-page="/Account/Register" class="text-decoration-none fw-bold" style="color: #667eea;">
+                Регистрирайте се тук
+            </a>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Add loading state on submit
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const btn = this.querySelector('.btn-login');
+            if (this.checkValidity()) {
+                btn.innerHTML = '<span class="loading-spinner me-2"></span>Влизане...';
+                btn.disabled = true;
+            }
+        });
+    </script>
 }

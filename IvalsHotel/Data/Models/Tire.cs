@@ -59,7 +59,10 @@ public enum TireSeason
     Летни = 1,
 
     [Display(Name = "Всесезонни")]
-    Всесезонни = 2
+    Всесезонни = 2,
+
+    [Display(Name = "Бус")]
+    Бус = 3
 }
 
 public static class TireSeasonExtensions

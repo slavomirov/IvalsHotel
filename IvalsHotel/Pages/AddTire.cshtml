@@ -1,77 +1,264 @@
 ﻿@page
+@using IvalsHotel.Data.Models
 @model IvalsHotel.Pages.AddTireModel
-
 @{
     ViewData["Title"] = "Добави нови";
 }
 
-<h2>@ViewData["Title"]</h2>
+<style>
+    .form-section {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 1.5rem;
+    }
 
-@if (!string.IsNullOrEmpty(Model.ErrorMessage))
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @Model.ErrorMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+    .form-section-title {
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
 
-<form method="post" class="needs-validation" novalidate>
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    .char-counter {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-top: 0.25rem;
+    }
 
-    <div class="mb-3">
-        <label asp-for="Input.Made" class="form-label"></label>
-        <input asp-for="Input.Made" class="form-control" />
-        <span asp-validation-for="Input.Made" class="text-danger"></span>
-    </div>
+    .form-actions {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        padding: 1.5rem;
+        margin: -2rem -2rem -2rem;
+        border-top: 2px solid #e2e8f0;
+        border-radius: 0 0 20px 20px;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
 
-    <div class="mb-3">
-        <label asp-for="Input.Model" class="form-label"></label>
-        <input asp-for="Input.Model" class="form-control" />
-        <span asp-validation-for="Input.Model" class="text-danger"></span>
-    </div>
+</style>
 
-    <div class="mb-3">
-        <label asp-for="Input.Width" class="form-label"></label>
-        <input asp-for="Input.Width"
-               type="number"
-               class="form-control"
-               required
-               min="1"
-               max="500" />
-        <span asp-validation-for="Input.Width" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Input.Height" class="form-label"></label>
-        <input asp-for="Input.Height"
-               type="number"
-               class="form-control"
-               required
-               min="1"
-               max="100" />
-        <span asp-validation-for="Input.Height" class="text-danger"></span>
+<div class="main-container">
+    <div class="mb-4">
+        <h1><i class="fas fa-plus-circle me-2"></i>@ViewData["Title"]</h1>
+        <p class="text-muted">Попълнете формата за да добавите нови гуми към складовите наличности</p>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Input.RimSize" class="form-label"></label>
-        <input asp-for="Input.RimSize"
-               type="number"
-               class="form-control"
-               required
-               min="10"
-               max="30" />
-        <span asp-validation-for="Input.RimSize" class="text-danger"></span>
-    </div>
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
 
-    <div class="mb-3">
-        <label asp-for="Input.Season" class="form-label"></label>
-        <select asp-for="Input.Season" class="form-select" required>
-            <option value="">-- Избери сезон --</option>
+    <form method="post" id="addTireForm" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
 
-            @foreach (var season in Enum.GetValues<TireSeason>())
-            {
-                <option value="@((int)season)">
-                    @season.GetDisplayName()
-                </option>
+        <!-- Основна информация -->
+        <div class="form-section">
+            <h5 class="form-section-title">
+                <i class="fas fa-info-circle"></i>
+                Основна информация
+            </h5>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Input.Made" class="form-label">
+                        <i class="fas fa-industry me-1"></i>
+                        @Html.DisplayNameFor(m => m.Input.Made)
+                    </label>
+                    <input asp-for="Input.Made" class="form-control" placeholder="напр. Michelin, Bridgestone" />
+                    <span asp-validation-for="Input.Made" class="text-danger"></span>
+                </div>
+                
+                <div class="col-md-6">
+                    <label asp-for="Input.Model" class="form-label">
+                        <i class="fas fa-tag me-1"></i>
+                        @Html.DisplayNameFor(m => m.Input.Model)
+                    </label>
+                    <input asp-for="Input.Model" class="form-control" placeholder="напр. Pilot Sport 4" />
+                    <span asp-validation-for="Input.Model" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Размери -->
+        <div class="form-section">
+            <h5 class="form-section-title">
+                <i class="fas fa-ruler-combined"></i>
+                Размери
+            </h5>
+            
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Input.Width" class="form-label">
+                        <i class="fas fa-arrows-left-right me-1"></i>
+                        @Html.DisplayNameFor(m => m.Input.Width)
+                    </label>
+                    <div class="input-group">
+                        <input asp-for="Input.Width" type="number" class="form-control" min="1" max="500" placeholder="195" />
+                        <span class="input-group-text">mm</span>
+                    </div>
+                    <span asp-validation-for="Input.Width" class="text-danger"></span>
+                </div>
+                
+                <div class="col-md-4">
+                    <label asp-for="Input.Height" class="form-label">
+                        <i class="fas fa-arrows-up-down me-1"></i>
+                        @Html.DisplayNameFor(m => m.Input.Height)
+                    </label>
+                    <input asp-for="Input.Height" type="number" class="form-control" min="1" max="100" placeholder="65" />
+                    <span asp-validation-for="Input.Height" class="text-danger"></span>
+                </div>
+                
+                <div class="col-md-4">
+                    <label asp-for="Input.RimSize" class="form-label">
+                        <i class="fas fa-circle me-1"></i>
+                        @Html.DisplayNameFor(m => m.Input.RimSize)
+                    </label>
+                    <div class="input-group">
+                        <input asp-for="Input.RimSize" type="number" class="form-control" min="10" max="30" placeholder="15" />
+                        <span class="input-group-text">"</span>
+                    </div>
+                    <span asp-validation-for="Input.RimSize" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-3 mb-0">
+                <i class="fas fa-lightbulb me-2"></i>
+                <strong>Пример:</strong> За размер 195/65 R15 въведете: Широчина: 195, Височина: 65, Цолаж: 15
+            </div>
+        </div>
+
+        <!-- Допълнителни характеристики -->
+        <div class="form-section">
+            <h5 class="form-section-title">
+                <i class="fas fa-cog"></i>
+                Допълнителни характеристики
+            </h5>
+            
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Input.Season" class="form-label">
+                        <i class="fas fa-snowflake me-1"></i>
+                        @Html.DisplayNameFor(m => m.Input.Season)
+                    </label>
+                    <select asp-for="Input.Season" class="form-select" required>
+                        <option value="">-- Изберете сезон --</option>
+                        @foreach (var season in Enum.GetValues<TireSeason>())
+                        {
+                            <option value="@((int)season)">
+                                @(season.ToString() == "Зимни" ? "❄️" : season.ToString() == "Летни" ? "☀️" : "🌤️") @season.GetDisplayName()
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.Season" class="text-danger"></span>
+                </div>
+                
+                <div class="col-md-4">
+                    <label asp-for="Input.YearOfProduction" class="form-label">
+                        <i class="fas fa-calendar me-1"></i>
+                        @Html.DisplayNameFor(m => m.Input.YearOfProduction)
+                    </label>
+                    <input asp-for="Input.YearOfProduction" type="number" class="form-control" 
+                           min="2000" max="@DateTime.Now.Year" placeholder="@DateTime.Now.Year" />
+                    <span asp-validation-for="Input.YearOfProduction" class="text-danger"></span>
+                    <small class="form-text text-muted">Опционално - година на производство</small>
+                </div>
+                
+                <div class="col-md-4">
+                    <label asp-for="Input.Available" class="form-label">
+                        <i class="fas fa-box me-1"></i>
+                        @Html.DisplayNameFor(m => m.Input.Available)
+                    </label>
+                    <input asp-for="Input.Available" type="number" class="form-control" min="0" placeholder="0" />
+                    <span asp-validation-for="Input.Available" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Описание -->
+        <div class="form-section">
+            <h5 class="form-section-title">
+                <i class="fas fa-comment-dots"></i>
+                Допълнително описание
+            </h5>
+            
+            <label asp-for="Input.Description" class="form-label">
+                @Html.DisplayNameFor(m => m.Input.Description)
+            </label>
+            <textarea asp-for="Input.Description" class="form-control" rows="4" 
+                      maxlength="500" placeholder="Добавете допълнителна информация за гумите..." 
+                      id="descriptionInput"></textarea>
+            <span asp-validation-for="Input.Description" class="text-danger"></span>
+            <div class="char-counter">
+                <span id="charCount">0</span> / 500 символа
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a asp-page="/Index" class="btn btn-secondary">
+                <i class="fas fa-times me-2"></i>
+                Отказ
+            </a>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+                <i class="fas fa-save me-2"></i>
+                Добави гума
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Character counter
+        const descInput = document.getElementById('descriptionInput');
+        const charCount = document.getElementById('charCount');
+        
+        if (descInput) {
+            descInput.addEventListener('input', () => {
+                charCount.textContent = descInput.value.length;
+            });
+            // Initial count
+            charCount.textContent = descInput.value.length;
+        }
+
+        // Form submit animation
+        const form = document.getElementById('addTireForm');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        form.addEventListener('submit', (e) => {
+            if (form.checkValidity()) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="loading-spinner me-2"></span>Добавяне...';
             }
-        </select>
+        });
+
+        // Real-time validation feedback
+        const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+        inputs.forEach(input => {
+            input.addEventListener('blur', () => {
+                if (input.value.trim() === '') {
+                    input.classList.add('is-invalid');
+                } else {
+                    input.classList.remove('is-invalid');
+                    input.classList.add('is-valid');
+                }
+            });
+            
+            input.addEventListener('input', () => {
+                if (input.value.trim() !== '') {
+                    input.classList.remove('is-invalid');
+                }
+            });
+        });
+    </script>
+}

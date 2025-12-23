@@ -95,7 +95,7 @@ public class IndexModel : PageModel
 
             // Попълване на филтри (само наличните опции)
             Widths = GetAvailableFilterValues(allTires, t => t.Width,
-                FilterHeight, FilterRimSize, FilterSeason);
+                FilterHeight, FilterRimSize, (int?)FilterSeason);
 
             Heights = GetAvailableFilterValues(allTires, t => t.Height,
                 FilterWidth, null, FilterRimSize, FilterSeason);
