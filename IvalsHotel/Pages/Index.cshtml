@@ -5,46 +5,85 @@
 }
 
 <div class="container mt-5">
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
     <div class="d-flex gap-3 mb-4">
         <a asp-page="/AddTire" class="btn btn-primary">Добави нови</a>
         <a asp-page="/History" class="btn btn-success">История</a>
     </div>
 
     <h1 class="mb-4">Налични гуми</h1>
+
     <form method="get" class="row g-3 mb-4">
-        <div class="col-md-3">
-            <label for="filterWidth" class="form-label">Широчина</label> <select id="filterWidth" name="FilterWidth" class="form-select" onchange="this.form.submit()">
-                <option value="">Всички</option> @foreach (var w in Model.Widths)
+        <div class="col-md-2">
+            <label for="searchText" class="form-label">Търсене</label>
+            <input type="text" id="searchText" name="SearchText" value="@Model.SearchText"
+                   class="form-control" placeholder="Марка, модел..." />
+        </div>
+        <div class="col-md-2">
+            <label for="filterWidth" class="form-label">Широчина</label>
+            <select id="filterWidth" name="FilterWidth" class="form-select" onchange="this.form.submit()">
+                <option value="">Всички</option>
+                @foreach (var w in Model.Widths)
                 {
-                    <option value="@w" selected="@(Model.FilterWidth == w ? "selected" : null)"> @w </option>
-                }
-            </select>
-        </div> <div class="col-md-3">
-            <label for="filterHeight" class="form-label">Височина</label> <select id="filterHeight" name="FilterHeight" class="form-select" onchange="this.form.submit()">
-                <option value="">Всички</option> @foreach (var h in Model.Heights)
-                {
-                    <option value="@h" selected="@(Model.FilterHeight == h ? "selected" : null)"> @h </option>
-                }
-            </select>
-        </div> <div class="col-md-3">
-            <label for="filterRimSize" class="form-label">Цолаж</label> <select id="filterRimSize" name="FilterRimSize" class="form-select" onchange="this.form.submit()">
-                <option value="">Всички</option> @foreach (var r in Model.RimSizes)
-                {
-                    <option value="@r" selected="@(Model.FilterRimSize == r ? "selected" : null)"> @r </option>
-                }
-            </select>
-        </div> <div class="col-md-3">
-            <label for="filterSeason" class="form-label">Сезон</label> <select id="filterSeason" name="FilterSeason" class="form-select" onchange="this.form.submit()">
-                <option value="">Всички</option> @foreach (var s in Model.Seasons)
-                {
-                    <option value="@s" selected="@(Model.FilterSeason == s ? "selected" : null)">@s</option>
+                    <option value="@w" selected="@(Model.FilterWidth == w ? "selected" : null)">@w</option>
                 }
             </select>
         </div>
+        <div class="col-md-2">
+            <label for="filterHeight" class="form-label">Височина</label>
+            <select id="filterHeight" name="FilterHeight" class="form-select" onchange="this.form.submit()">
+                <option value="">Всички</option>
+                @foreach (var h in Model.Heights)
+                {
+                    <option value="@h" selected="@(Model.FilterHeight == h ? "selected" : null)">@h</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="filterRimSize" class="form-label">Цолаж</label>
+            <select id="filterRimSize" name="FilterRimSize" class="form-select" onchange="this.form.submit()">
+                <option value="">Всички</option>
+                @foreach (var r in Model.RimSizes)
+                {
+                    <option value="@r" selected="@(Model.FilterRimSize == r ? "selected" : null)">@r</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="filterSeason" class="form-label">Сезон</label>
+            <select id="filterSeason" name="FilterSeason" class="form-select" onchange="this.form.submit()">
+                <option value="">Всички</option>
+                @foreach (var s in Model.Seasons)
+                {
+                    <option value="@((int)s)" selected="@(Model.FilterSeason == s ? "selected" : null)">
+                        @s.GetDisplayName()
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Филтрирай</button>
+        </div>
     </form>
+
     @if (Model.Tires == null || Model.Tires.Count == 0)
     {
-        <p>No tires available.</p>
+        <div class="alert alert-info">Не са намерени гуми по зададените критерии.</div>
     }
     else
     {
@@ -58,39 +97,93 @@
                             <p class="card-text">
                                 Широчина: @tire.Width mm<br />
                                 Височина: @tire.Height mm<br />
-                                Цолаж: @tire.RimSize" <br />
-                                Сезон: @tire.Season <br />
-                                ДОТ: @tire.YearOfProduction <br />
-                                Наличност: @tire.Available @(tire.Available > 1 ? "броя" : "брой") <br />
-                                Описание: @tire.Description
+                                Цолаж: @tire.RimSize"<br />
+                                Сезон: @tire.Season.GetDisplayName()<br />
+                                ДОТ: @(tire.YearOfProduction?.ToString() ?? "N/A")<br />
+                                Наличност: @tire.Available @(tire.Available == 1 ? "брой" : "броя")<br />
+                                @if (!string.IsNullOrWhiteSpace(tire.Description))
+                                {
+                                    <text>Описание: @tire.Description</text>
+                                }
                             </p>
 
-                            <a asp-page="/EditTire" asp-route-id="@tire.Id" class="btn btn-outline-primary btn-sm me-2">
-                                Редактирай
-                            </a>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a asp-page="/EditTire" asp-route-id="@tire.Id" class="btn btn-outline-primary btn-sm">
+                                    Редактирай
+                                </a>
 
-                            <form method="post" asp-page-handler="DecreaseAvailability"
-                                  class="d-inline js-confirm"
-                                  data-action="decrease"
-                                  data-name="@($"{tire.Made} {tire.Model}")"
-                                  data-available="@tire.Available">
-                                <input type="hidden" name="id" value="@tire.Id" />
-                                <button type="submit" class="btn btn-danger btn-sm">Намали наличност</button>
-                            </form>
+                                <form method="post" asp-page-handler="DecreaseAvailability"
+                                      class="d-inline js-confirm"
+                                      data-action="decrease"
+                                      data-name="@($"{tire.Made} {tire.Model}")"
+                                      data-available="@tire.Available">
+                                    <input type="hidden" name="id" value="@tire.Id" />
+                                    <button type="submit" class="btn btn-warning btn-sm">Намали наличност</button>
+                                </form>
 
-                            <form method="post" asp-page-handler="Delete"
-                                  class="d-inline js-confirm"
-                                  data-action="delete"
-                                  data-name="@($"{tire.Made} {tire.Model}")">
-                                <input type="hidden" name="id" value="@tire.Id" />
-                                <button type="submit" class="btn btn-outline-danger btn-sm">Изтрий</button>
-                            </form>
-
+                                <form method="post" asp-page-handler="Delete"
+                                      class="d-inline js-confirm"
+                                      data-action="delete"
+                                      data-name="@($"{tire.Made} {tire.Model}")">
+                                    <input type="hidden" name="id" value="@tire.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Изтрий</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
             }
         </div>
+
+        @* Pagination *@
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Пагинация" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-page="/Index"
+                           asp-route-currentpage="@(Model.CurrentPage - 1)"
+                           asp-route-filterwidth="@Model.FilterWidth"
+                           asp-route-filterheight="@Model.FilterHeight"
+                           asp-route-filterrimsize="@Model.FilterRimSize"
+                           asp-route-filterseason="@Model.FilterSeason"
+                           asp-route-searchtext="@Model.SearchText">
+                            Предишна
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(Model.CurrentPage == i ? "active" : "")">
+                            <a class="page-link"
+                               asp-page="/Index"
+                               asp-route-currentpage="@i"
+                               asp-route-filterwidth="@Model.FilterWidth"
+                               asp-route-filterheight="@Model.FilterHeight"
+                               asp-route-filterrimsize="@Model.FilterRimSize"
+                               asp-route-filterseason="@Model.FilterSeason"
+                               asp-route-searchtext="@Model.SearchText">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-page="/Index"
+                           asp-route-currentpage="@(Model.CurrentPage + 1)"
+                           asp-route-filterwidth="@Model.FilterWidth"
+                           asp-route-filterheight="@Model.FilterHeight"
+                           asp-route-filterrimsize="@Model.FilterRimSize"
+                           asp-route-filterseason="@Model.FilterSeason"
+                           asp-route-searchtext="@Model.SearchText">
+                            Следваща
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 </div>
 
@@ -101,9 +194,7 @@
                 <h5 class="modal-title">Потвърждение</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Затвори"></button>
             </div>
-            <div class="modal-body">
-
-            </div>
+            <div class="modal-body"></div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Откажи</button>
                 <button type="button" class="btn" id="confirmModalBtn">Потвърди</button>
@@ -125,10 +216,10 @@
 
             document.querySelectorAll('form.js-confirm').forEach(form => {
                 form.addEventListener('submit', (e) => {
-                    e.preventDefault();            
-                    pendingForm = form;            
+                    e.preventDefault();
+                    pendingForm = form;
 
-                    const action = form.dataset.action;    
+                    const action = form.dataset.action;
                     const name = form.dataset.name || '';
                     const available = form.dataset.available;
 

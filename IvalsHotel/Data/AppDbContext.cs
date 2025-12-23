@@ -17,15 +17,43 @@ public class AppDbContext : IdentityDbContext<User>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        builder.Entity<Tire>()
-            .HasKey(x => x.Id);
 
-        builder.Entity<Log>()
-            .HasKey(x => x.Id);
+        // Tire configuration
+        builder.Entity<Tire>(entity =>
+        {
+            entity.HasKey(x => x.Id);
 
-        builder.Entity<Log>()
-            .Property(x => x.Type)
-            .HasConversion<string>()
-            .HasMaxLength(15);
+            // Indexes за по-бързо търсене
+            entity.HasIndex(t => new { t.Width, t.Height, t.RimSize })
+                .HasDatabaseName("IX_Tires_Dimensions");
+
+            entity.HasIndex(t => t.Season)
+                .HasDatabaseName("IX_Tires_Season");
+
+            entity.HasIndex(t => t.Available)
+                .HasDatabaseName("IX_Tires_Available");
+
+            // Season enum -> string conversion
+            entity.Property(t => t.Season)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+        });
+
+        // Log configurationss
+        builder.Entity<Log>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            // Index за Date (за сортиране)
+            entity.HasIndex(l => l.Date)
+                .HasDatabaseName("IX_Logs_Date");
+
+            entity.Property(x => x.Type)
+                .HasConversion<string>()
+                .HasMaxLength(15);
+
+            entity.Property(l => l.Description)
+                .IsRequired();
+        });
     }
 }
