@@ -1,0 +1,64 @@
+﻿@page
+@model LoginTestModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign In</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/loginTest.css" />
+</head>
+
+<body>
+    <div class="page">
+        <div class="login-wrapper">
+            <div class="brand-panel">
+                @* <div class="logo-circle">
+                    <span class="logo-letter">H</span>
+                </div> *@
+                <h1 class="brand-title">HabitFlow</h1>
+                <p class="brand-subtitle">Build your habits. Upgrade your life.</p>
+            </div>
+
+            <div class="form-card">
+                <h2 class="title">Welcome back</h2>
+                <p class="subtitle">Sign in to your account</p>
+
+                <form method="post">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input type="text" name="Username" required />
+                    </div>
+
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" name="Password" required />
+                    </div>
+
+                    <div class="actions-row">
+                        <label class="remember-me">
+                            <input type="checkbox" name="RememberMe" />
+                            <span>Remember me</span>
+                        </label>
+                        <a href="/Account/ForgotPassword" class="link-muted">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Sign In</button>
+
+                    <p class="footer-text">
+                        Don't have an account?
+                        <a href="/Account/Register">Create one</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
