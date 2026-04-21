@@ -1,4 +1,5 @@
 ﻿@page "{id:int}"
+@using IvalsHotel.Data.Models
 @model IvalsHotel.Pages.EditTireModel
 @{
     ViewData["Title"] = "Редактирай";
@@ -9,61 +10,77 @@
 @if (Model.Input == null)
 {
     <div class="alert alert-danger">Записът не е намерен.</div>
+    <a asp-page="/Index" class="btn btn-secondary">Към началната страница</a>
 }
 else
 {
     <form method="post" class="needs-validation" novalidate>
         <input type="hidden" asp-for="Input.Id" />
 
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
         <div class="mb-3">
-            <label asp-for="Input.Made" class="form-label">Марка</label>
+            <label asp-for="Input.Made" class="form-label"></label>
             <input asp-for="Input.Made" class="form-control" />
             <span asp-validation-for="Input.Made" class="text-danger"></span>
         </div>
+
         <div class="mb-3">
-            <label asp-for="Input.Model" class="form-label">Модел</label>
+            <label asp-for="Input.Model" class="form-label"></label>
             <input asp-for="Input.Model" class="form-control" />
             <span asp-validation-for="Input.Model" class="text-danger"></span>
         </div>
+
         <div class="mb-3">
-            <label asp-for="Input.Width" class="form-label">Широчина</label>
-            <input asp-for="Input.Width" type="number" class="form-control" required min="1" />
+            <label asp-for="Input.Width" class="form-label"></label>
+            <input asp-for="Input.Width" type="number" class="form-control" required min="1" max="500" />
             <span asp-validation-for="Input.Width" class="text-danger"></span>
         </div>
+
         <div class="mb-3">
-            <label asp-for="Input.Height" class="form-label">Височина</label>
-            <input asp-for="Input.Height" type="number" class="form-control" required min="1" />
+            <label asp-for="Input.Height" class="form-label"></label>
+            <input asp-for="Input.Height" type="number" class="form-control" required min="1" max="100" />
             <span asp-validation-for="Input.Height" class="text-danger"></span>
         </div>
+
         <div class="mb-3">
-            <label asp-for="Input.RimSize" class="form-label">Цолаж</label>
-            <input asp-for="Input.RimSize" type="number" class="form-control" required min="1" />
+            <label asp-for="Input.RimSize" class="form-label"></label>
+            <input asp-for="Input.RimSize" type="number" class="form-control" required min="10" max="30" />
             <span asp-validation-for="Input.RimSize" class="text-danger"></span>
         </div>
+
         <div class="mb-3">
-            <label asp-for="Input.Season" class="form-label">Сезон</label>
-            <select asp-for="Input.Season" class="form-select">
+            <label asp-for="Input.Season" class="form-label"></label>
+            <select asp-for="Input.Season" class="form-select" required>
                 <option value="">-- Избери сезон --</option>
-                <option value="Зимни" selected="@(Model.Input?.Season == "Зимни" ? "selected" : null)">Зимни</option>
-                <option value="Летни" selected="@(Model.Input?.Season == "Летни" ? "selected" : null)">Летни</option>
-                <option value="Всесезонни" selected="@(Model.Input?.Season == "Всесезонни" ? "selected" : null)">Всесезонни</option>
+                @foreach (var season in Enum.GetValues<TireSeason>())
+                {
+                    <option value="@((int)season)" selected="@(Model.Input.Season == season ? "selected" : null)">
+                        @season.GetDisplayName()
+                    </option>
+                }
             </select>
             <span asp-validation-for="Input.Season" class="text-danger"></span>
         </div>
+
         <div class="mb-3">
-            <label asp-for="Input.YearOfProduction" class="form-label">ДОТ</label>
-            <input asp-for="Input.YearOfProduction" type="number" class="form-control" />
+            <label asp-for="Input.YearOfProduction" class="form-label"></label>
+            <input asp-for="Input.YearOfProduction" type="number" class="form-control" min="2000" max="@DateTime.Now.Year" />
             <span asp-validation-for="Input.YearOfProduction" class="text-danger"></span>
         </div>
+
         <div class="mb-3">
-            <label asp-for="Input.Available" class="form-label">Наличност</label>
-            <input asp-for="Input.Available" type="number" class="form-control" min="0" />
+            <label asp-for="Input.Available" class="form-label"></label>
+            <input asp-for="Input.Available" type="number" class="form-control" required min="0" />
             <span asp-validation-for="Input.Available" class="text-danger"></span>
+            <div class="form-text text-warning">Внимание: При наличност 0, гумата ще бъде автоматично изтрита.</div>
         </div>
+
         <div class="mb-3">
-            <label asp-for="Input.Description" class="form-label">Описание</label>
-            <textarea asp-for="Input.Description" class="form-control"></textarea>
+            <label asp-for="Input.Description" class="form-label"></label>
+            <textarea asp-for="Input.Description" class="form-control" rows="3" maxlength="500"></textarea>
             <span asp-validation-for="Input.Description" class="text-danger"></span>
+            <div class="form-text">Максимум 500 символа</div>
         </div>
 
         <button type="submit" class="btn btn-primary">Запази</button>

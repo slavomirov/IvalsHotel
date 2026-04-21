@@ -1,42 +1,293 @@
 ﻿@page
 @model RegisterModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Регистрация";
 }
 
-<h1>@ViewData["Title"]</h1>
+<style>
+    .register-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
 
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmationCode" class="form-control" autocomplete="new-password" aria-required="true" placeholder="confirmation code" />
-                <label asp-for="Input.ConfirmationCode">Confirmation Code</label>
-                <span asp-validation-for="Input.ConfirmationCode" class="text-danger"></span>
-            </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
+    .register-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        max-width: 500px;
+        width: 100%;
+    }
+
+    .register-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2.5rem 2rem;
+        text-align: center;
+        color: white;
+    }
+
+    .register-header i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .register-header h2 {
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .register-body {
+        padding: 2rem;
+    }
+
+    .form-floating {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-floating .form-control {
+        padding: 1rem 1rem 1rem 3rem;
+        height: auto;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #667eea;
+        z-index: 10;
+    }
+
+    .form-floating label {
+        left: 3rem;
+        padding: 0;
+        color: #64748b;
+    }
+
+    .password-strength {
+        margin-top: 0.5rem;
+        height: 4px;
+        background: #e2e8f0;
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .password-strength-bar {
+        height: 100%;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+    }
+
+    .strength-weak { 
+        width: 33%; 
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+
+    .strength-medium { 
+        width: 66%; 
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+
+    .strength-strong { 
+        width: 100%; 
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 1rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.5);
+    }
+
+    .register-footer {
+        text-align: center;
+        padding: 1.5rem 2rem;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .register-card {
+        animation: fadeIn 0.5s ease;
+    }
+
+    .password-requirements {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-top: 0.5rem;
+    }
+
+    .password-requirements li {
+        padding: 0.25rem 0;
+    }
+
+    .requirement-met {
+        color: #10b981;
+    }
+
+    .requirement-met i {
+        color: #10b981;
+    }
+</style>
+
+<div class="register-container">
+    <div class="register-card">
+        <div class="register-header">
+            <i class="fas fa-user-plus"></i>
+            <h2>Създай акаунт</h2>
+            <p class="mb-0">Присъедини се към IvalsHotel</p>
+        </div>
+
+        <div class="register-body">
+            <form method="post" id="registerForm">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                
+                <div class="form-floating">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" 
+                           placeholder="name@example.com" required />
+                    <label asp-for="Input.Email">Email адрес</label>
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                
+                <div class="form-floating">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input asp-for="Input.Password" class="form-control" type="password" 
+                           autocomplete="new-password" placeholder="Парола" required id="passwordInput" />
+                    <label asp-for="Input.Password">Парола</label>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="strengthBar"></div>
+                    </div>
+                    
+                    <ul class="password-requirements mt-2" id="requirements">
+                        <li id="req-length">
+                            <i class="fas fa-circle"></i>
+                            Минимум 6 символа
+                        </li>
+                        <li id="req-uppercase">
+                            <i class="fas fa-circle"></i>
+                            Поне една главна буква
+                        </li>
+                        <li id="req-lowercase">
+                            <i class="fas fa-circle"></i>
+                            Поне една малка буква
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="form-floating">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input asp-for="Input.ConfirmPassword" class="form-control" type="password" 
+                           autocomplete="new-password" placeholder="Потвърдете паролата" required />
+                    <label asp-for="Input.ConfirmPassword">Потвърдете паролата</label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                </div>
+
+                @* Опционално поле за invite код *@
+                @if (!string.IsNullOrEmpty(Model.Input?.InviteCode))
+                {
+                    <div class="form-floating">
+                        <i class="fas fa-key input-icon"></i>
+                        <input asp-for="Input.InviteCode" class="form-control" 
+                               placeholder="Инвайт код" />
+                        <label asp-for="Input.InviteCode">Инвайт код (опционално)</label>
+                        <span asp-validation-for="Input.InviteCode" class="text-danger"></span>
+                    </div>
+                }
+
+                <button type="submit" class="btn btn-register">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Регистрация
+                </button>
+            </form>
+        </div>
+
+        <div class="register-footer">
+            <p class="text-muted mb-2">Вече имате акаунт?</p>
+            <a asp-page="/Account/Login" class="text-decoration-none fw-bold" style="color: #667eea;">
+                Влезте тук
+            </a>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        const passwordInput = document.getElementById('passwordInput');
+        const strengthBar = document.getElementById('strengthBar');
+        const reqLength = document.getElementById('req-length');
+        const reqUppercase = document.getElementById('req-uppercase');
+        const reqLowercase = document.getElementById('req-lowercase');
+
+        passwordInput.addEventListener('input', () => {
+            const password = passwordInput.value;
+            let strength = 0;
+
+            // Check length
+            if (password.length >= 6) {
+                strength++;
+                reqLength.classList.add('requirement-met');
+                reqLength.querySelector('i').className = 'fas fa-check-circle';
+            } else {
+                reqLength.classList.remove('requirement-met');
+                reqLength.querySelector('i').className = 'fas fa-circle';
+            }
+
+            // Check uppercase
+            if (/[A-Z]/.test(password)) {
+                strength++;
+                reqUppercase.classList.add('requirement-met');
+                reqUppercase.querySelector('i').className = 'fas fa-check-circle';
+            } else {
+                reqUppercase.classList.remove('requirement-met');
+                reqUppercase.querySelector('i').className = 'fas fa-circle';
+            }
+
+            // Check lowercase
+            if (/[a-z]/.test(password)) {
+                strength++;
+                reqLowercase.classList.add('requirement-met');
+                reqLowercase.querySelector('i').className = 'fas fa-check-circle';
+            } else {
+                reqLowercase.classList.remove('requirement-met');
+                reqLowercase.querySelector('i').className = 'fas fa-circle';
+            }
+
+            // Update strength bar
+            strengthBar.className = 'password-strength-bar';
+            if (strength === 1) {
+                strengthBar.classList.add('strength-weak');
+            } else if (strength === 2) {
+                strengthBar.classList.add('strength-medium');
+            } else if (strength === 3) {
+                strengthBar.classList.add('strength-strong');
+            }
+        });
+
+        // Add loading state on submit
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const btn = this.querySelector('.btn-register');
+            if (this.checkValidity()) {
+                btn.innerHTML = '<span class="loading-spinner me-2"></span>Създаване на акаунт...';
+                btn.disabled = true;
+            }
+        });
+    </script>
 }

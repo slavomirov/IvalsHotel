@@ -42,9 +42,15 @@ namespace IvalsHotel.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
-                    b.ToTable("Logs", (string)null);
+                    b.HasIndex("Date")
+                        .HasDatabaseName("IX_Logs_Date");
+
+                    b.ToTable("Logs");
                 });
 
             modelBuilder.Entity("IvalsHotel.Data.Models.Tire", b =>
@@ -59,7 +65,8 @@ namespace IvalsHotel.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int>("Height")
                         .HasColumnType("int");
@@ -75,7 +82,8 @@ namespace IvalsHotel.Migrations
 
                     b.Property<string>("Season")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("Width")
                         .HasColumnType("int");
@@ -85,7 +93,16 @@ namespace IvalsHotel.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tires", (string)null);
+                    b.HasIndex("Available")
+                        .HasDatabaseName("IX_Tires_Available");
+
+                    b.HasIndex("Season")
+                        .HasDatabaseName("IX_Tires_Season");
+
+                    b.HasIndex("Width", "Height", "RimSize")
+                        .HasDatabaseName("IX_Tires_Dimensions");
+
+                    b.ToTable("Tires");
                 });
 
             modelBuilder.Entity("IvalsHotel.Data.Models.User", b =>

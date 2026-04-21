@@ -11,40 +11,60 @@ namespace IvalsHotel.Pages;
 public class AddTireModel : PageModel
 {
     private readonly TireService _tireService;
+    private readonly ILogger<AddTireModel> _logger;
 
-    public AddTireModel(TireService tireService)
+    public AddTireModel(TireService tireService, ILogger<AddTireModel> logger)
     {
         _tireService = tireService;
+        _logger = logger;
     }
 
     [BindProperty]
-    public InputModel Input { get; set; }
+    public InputModel Input { get; set; } = new();
+
+    [TempData]
+    public string? ErrorMessage { get; set; }
 
     public class InputModel
     {
+        [Display(Name = "Марка")]
+        [StringLength(100, ErrorMessage = "Марката не може да е по-дълга от 100 символа")]
         public string? Made { get; set; }
 
+        [Display(Name = "Модел")]
+        [StringLength(100, ErrorMessage = "Моделът не може да е по-дълъг от 100 символа")]
         public string? Model { get; set; }
 
-        [Required]
-        [Range(1, int.MaxValue)]
+        [Required(ErrorMessage = "Широчината е задължителна")]
+        [Range(1, 500, ErrorMessage = "Широчината трябва да е между 1 и 500 mm")]
+        [Display(Name = "Широчина")]
         public int Width { get; set; }
 
-        [Required]
-        [Range(1, int.MaxValue)]
+        [Required(ErrorMessage = "Височината е задължителна")]
+        [Range(1, 100, ErrorMessage = "Височината трябва да е между 1 и 100")]
+        [Display(Name = "Височина")]
         public int Height { get; set; }
 
-        [Required]
-        [Range(1, int.MaxValue)]
+        [Required(ErrorMessage = "Цолажът е задължителен")]
+        [Range(10, 30, ErrorMessage = "Цолажът трябва да е между 10 и 30")]
+        [Display(Name = "Цолаж")]
         public int RimSize { get; set; }
 
-        public string Season { get; set; }
-        
+        [Required(ErrorMessage = "Сезонът е задължителен")]
+        [Display(Name = "Сезон")]
+        public TireSeason Season { get; set; }
+
+        [Display(Name = "ДОТ")]
+        [Range(2000, 2030, ErrorMessage = "Годината трябва да е между 2000 и 2030")]
         public int? YearOfProduction { get; set; }
 
-        [Range(0, int.MaxValue)]
+        [Required(ErrorMessage = "Наличността е задължителна")]
+        [Range(0, int.MaxValue, ErrorMessage = "Наличността не може да е отрицателна")]
+        [Display(Name = "Наличност")]
         public int Available { get; set; }
 
+        [Display(Name = "Описание")]
+        [StringLength(500, ErrorMessage = "Описанието не може да е по-дълго от 500 символа")]
         public string? Description { get; set; }
     }
 
@@ -55,21 +75,38 @@ public class AddTireModel : PageModel
             return Page();
         }
 
-        var tire = new Tire
+        try
         {
-            Made = Input.Made,
-            Model = Input.Model,
-            Width = Input.Width,
-            Height = Input.Height,
-            RimSize = Input.RimSize,
-            Season = Input.Season,
-            YearOfProduction = Input.YearOfProduction ?? 0,
-            Available = Input.Available,
-            Description = Input.Description
-        };
+            // Допълнителна валидация за година в бъдещето
+            if (Input.YearOfProduction.HasValue && Input.YearOfProduction.Value > DateTime.Now.Year)
+            {
+                ModelState.AddModelError("Input.YearOfProduction", "Годината на производство не може да е в бъдещето");
+                return Page();
+            }
 
-        await _tireService.AddTireAsync(tire);
+            var tire = new Tire
+            {
+                Made = Input.Made,
+                Model = Input.Model,
+                Width = Input.Width,
+                Height = Input.Height,
+                RimSize = Input.RimSize,
+                Season = Input.Season,
+                YearOfProduction = Input.YearOfProduction,
+                Available = Input.Available,
+                Description = Input.Description
+            };
 
-        return RedirectToPage("/Index");
+            await _tireService.AddTireAsync(tire);
+
+            TempData["SuccessMessage"] = "Гумата е добавена успешно!";
+            return RedirectToPage("/Index");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Грешка при добавяне на гума");
+            ModelState.AddModelError(string.Empty, "Възникна грешка при добавяне на гумата. Моля, опитайте отново.");
+            return Page();
+        }
     }
 }

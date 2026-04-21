@@ -1,72 +1,83 @@
 ﻿using IvalsHotel.Accessors;
 using IvalsHotel.Data.Models;
-using System.Diagnostics;
-using System.Reflection;
+using System.ComponentModel.DataAnnotations;
 
 namespace IvalsHotel.Services;
 
 public class LogService
 {
     private readonly LogAccessor _accessor;
+    private readonly ILogger<LogService> _logger;
 
-    public LogService(LogAccessor accessor)
+    public LogService(LogAccessor accessor, ILogger<LogService> logger)
     {
         this._accessor = accessor;
+        this._logger = logger;
     }
 
-    public async Task LogCreateAsync<T>(T input)
+    public async Task LogCreateAsync<T>(T input, string? userId = null)
     {
-        var stopwatch = Stopwatch.StartNew(); // стартирай таймера
-        Log log = new() 
-        { 
-            Type = LogType.Добавяне, 
-            Description = input!.ToString()! 
-        };
+        try
+        {
+            Log log = new()
+            {
+                Type = LogType.Добавяне,
+                Description = input!.ToString()!,
+                UserId = userId
+            };
 
-        await this._accessor.CreateAsync(log); 
-        
-        
-        stopwatch.Stop(); // спри таймера
-
-        Console.WriteLine($"LogCreateAsync отне: {stopwatch.ElapsedMilliseconds} ms");
+            await this._accessor.CreateAsync(log);
+            _logger.LogInformation("Създаден log запис за добавяне");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Грешка при създаване на log запис за добавяне");
+            throw;
+        }
     }
 
-    public async Task LogDeleteAsync<T>(T input)
+    public async Task LogDeleteAsync<T>(T input, string? userId = null)
     {
-        var stopwatch = Stopwatch.StartNew(); // стартирай таймера
+        try
+        {
+            Log log = new()
+            {
+                Type = LogType.Изтриване,
+                Description = input!.ToString()!,
+                UserId = userId
+            };
 
-
-        Log log = new() 
-        { 
-            Type = LogType.Изтриване,
-            Description = input!.ToString()!
-        };
-
-        await this._accessor.CreateAsync(log);
-
-        stopwatch.Stop(); // спри таймера
-
-        Console.WriteLine($"LogCreateAsync отне: {stopwatch.ElapsedMilliseconds} ms");
+            await this._accessor.CreateAsync(log);
+            _logger.LogInformation("Създаден log запис за изтриване");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Грешка при създаване на log запис за изтриване");
+            throw;
+        }
     }
 
-    public async Task LogUpdateAsync<T>(T oldObject, T newObject)
+    public async Task LogUpdateAsync<T>(T oldObject, T newObject, string? userId = null)
     {
+        try
+        {
+            var difference = GetDifference(oldObject, newObject);
 
-        var stopwatch = Stopwatch.StartNew(); // стартирай таймера
+            Log log = new()
+            {
+                Type = LogType.Редактиране,
+                Description = difference,
+                UserId = userId
+            };
 
-        var difference = GetDifference(oldObject, newObject);
-
-        Log log = new() 
-        { 
-            Type = LogType.Редактиране, 
-            Description = difference
-        };
-
-        await this._accessor.CreateAsync(log);
-
-        stopwatch.Stop(); // спри таймера
-
-        Console.WriteLine($"LogCreateAsync отне: {stopwatch.ElapsedMilliseconds} ms");
+            await this._accessor.CreateAsync(log);
+            _logger.LogInformation("Създаден log запис за редактиране");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Грешка при създаване на log запис за редактиране");
+            throw;
+        }
     }
 
     public async Task<List<Log>> GetAllAsync() => await _accessor.GetAllAsync();
@@ -87,43 +98,34 @@ public class LogService
 
             if (!Equals(value1, value2))
             {
-                var propName = GetPropertyName(prop.Name);
-
-                differences += propName + " - ПРЕДИ: " + value1?.ToString() + " СЛЕД: " + value2?.ToString() + "<br />";
+                var propName = GetPropertyDisplayName(prop);
+                differences += propName + " - ПРЕДИ: " + FormatValue(value1) + " СЛЕД: " + FormatValue(value2) + "<br />";
             }
         }
 
         return differences;
     }
 
-    private static string GetPropertyName(string propertyName)
-        => propertyName switch
+    private static string GetPropertyDisplayName(System.Reflection.PropertyInfo prop)
+    {
+        var displayAttr = prop.GetCustomAttributes(typeof(DisplayAttribute), false)
+            .FirstOrDefault() as DisplayAttribute;
+        return displayAttr?.Name ?? prop.Name;
+    }
+
+    private static string FormatValue(object? value)
+    {
+        if (value == null) return "N/A";
+
+        // Ако е enum, вземи display name-а
+        if (value is Enum enumValue)
         {
-            "Made" => "Марка",
-            "Model" => "Модел",
-            "Width" => "Широчина",
-            "Height" => "Височина",
-            "RimSize" => "Цолаж",
-            "Season" => "Сезон",
-            "YearOfProduction" => "ДОТ",
-            "Available" => "Наличност",
-            "Description" => "Описание",
-            _ => "",
-        };
+            var field = enumValue.GetType().GetField(enumValue.ToString());
+            var displayAttr = field?.GetCustomAttributes(typeof(DisplayAttribute), false)
+                .FirstOrDefault() as DisplayAttribute;
+            return displayAttr?.Name ?? enumValue.ToString();
+        }
+
+        return value.ToString() ?? "N/A";
+    }
 }
-
-
-//public string? Made { get; set; }
-//public string? Model { get; set; }
-//[Required]
-//public int Width { get; set; }
-//[Required]
-//public int Height { get; set; }
-//[Required]
-//public int RimSize { get; set; }
-//[Required]
-//public string Season { get; set; }
-//public int? YearOfProduction { get; set; }
-//[Required]
-//public int Available { get; set; }
-//public string? Description { get; set; }
